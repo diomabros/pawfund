@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawFund — AI-powered micro-sponsorship for animal shelters</title>
+<style>
+:root{--org:#ff7a59;--org2:#e85d3d;--bg:#faf7f2;--ink:#26221e;--mut:#8a817a}
+*{box-sizing:border-box}body{font-family:system-ui,'Segoe UI',sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--org),#ff9e7d);color:#fff;padding:20px 28px;display:flex;align-items:center;gap:14px}
+header .logo{font-size:2rem}header h1{margin:0;font-size:1.35rem}header p{margin:2px 0 0;opacity:.92;font-size:.85rem}
+main{max-width:1060px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;padding:22px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+h2{margin:0 0 14px;font-size:1.05rem}
+label{display:block;margin:10px 0 3px;font-weight:600;font-size:.86rem}
+input[type=number],select,textarea{width:100%;padding:9px;border:1.5px solid #e4ddd4;border-radius:9px;font:inherit;background:#fffdfb}
+textarea{resize:vertical;min-height:64px}
+.row{display:flex;gap:12px}.row>div{flex:1}
+.chk{display:flex;align-items:center;gap:8px;margin:8px 0;font-weight:500;font-size:.9rem}
+.chk input{width:17px;height:17px;accent-color:var(--org)}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:700;color:#fff}
+.b-easy{background:#2eaa6e}.b-mid{background:#e8a13d}.b-hard{background:#d9534f}
+.gauge{height:10px;border-radius:6px;background:linear-gradient(90deg,#2eaa6e,#e8a13d,#d9534f);position:relative;margin:14px 0 4px}
+.gauge .pin{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px;transition:left .4s}
+.mut{color:var(--mut);font-size:.8rem}
+.plan{background:#fff6f2;border:1.5px dashed var(--org);border-radius:12px;padding:14px;margin-top:12px}
+.plan b{font-size:1.05rem}
+.spons{display:block;width:100%;margin-top:12px;background:var(--org);color:#fff;border:0;padding:13px;border-radius:11px;font-size:1rem;font-weight:700;cursor:pointer}
+.spons:hover{background:var(--org2)}
+.chips{margin-top:10px}.chip{display:inline-block;background:#f1ece4;border-radius:999px;padding:3px 10px;font-size:.75rem;margin:3px 4px 0 0}
+.petname{font-size:1.3rem;font-weight:800;margin:0}
+.heroemoji{font-size:3.2rem;line-height:1}
+footer{max-width:1060px;margin:8px auto 30px;padding:0 18px;color:var(--mut);font-size:.78rem}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.mbox{background:#fff;border-radius:16px;padding:26px;max-width:380px;width:100%}
+.mbox h3{margin-top:0}.testmode{background:#fff3cd;border-radius:8px;padding:8px 12px;font-size:.8rem;margin-bottom:14px}
+</style>
+</head>
+<body>
+<header><span class="logo">&#128062;</span><div><h1>PawFund</h1>
+<p>AI-ranked micro-sponsorship campaigns for PetFinder.my shelters &amp; rescuers &mdash; demo (payments simulated)</p></div></header>
+<main>
+<div class="card">
+<h2>&#127968; Shelter input &mdash; describe a pet in your care</h2>
+<label>Pet name <input id="pname" type="text" value="Mochi" placeholder="e.g. Mochi"></label>
+<div class="row">
+<div><label>Species</label><select id="species"><option value="cat">Cat</option><option value="dog">Dog</option></select></div>
+<div><label>Age (years)</label><input id="age" type="number" min="0" max="21" value="1"></div>
+</div>
+<div class="row">
+<div><label>Breed (top-frequency in data, or Other)</label><select id="breed"></select></div>
+<div><label>Health</label><select id="health"><option value="0">Healthy</option><option value="1">Minor issue</option><option value="2">Serious</option></select></div>
+</div>
+<label>Story / description <textarea id="desc">A sweet little companion looking for a furever home. Loves laps and sunny windowsills!</textarea></label>
+<div class="chk"><input type="checkbox" id="vacc" checked><label for="vacc" style="margin:0">Vaccinated</label></div>
+<div class="chk"><input type="checkbox" id="ster"><label for="ster" style="margin:0">Sterilized</label></div>
+<div class="row">
+<div><label>Photos available</label><input id="photoamt" type="number" min="0" max="20" value="4"></div>
+<div><label>Adoption fee (RM)</label><input id="fee" type="number" min="0" value="0"></div>
+</div>
+<p class="mut">Model runs 100% in your browser &mdash; no server, no API cost. Validated on 14,993 PetFinder.my profiles (5-fold CV AUC 0.697 vs 0.589 baseline).</p>
+</div>
+<div class="card">
+<h2>&#128240; Live campaign preview</h2>
+<div style="display:flex;gap:14px;align-items:center"><span class="heroemoji" id="hero">&#128049;</span>
+<div><p class="petname" id="cname">Mochi</p><span class="mut" id="ctag">cat &middot; 1 yr &middot; healthy</span></div></div>
+<div class="gauge"><div class="pin" id="pin" style="left:50%"></div></div>
+<p class="mut" style="display:flex;justify-content:space-between"><span>Fundable easily</span><span id="diffnum">--</span><span>Needs support</span></p>
+<div class="plan" id="planbox"><b>Sponsor plan:</b> <span id="plantxt">--</span>
+<div class="mut" id="whytxt"></div></div>
+<button class="spons" onclick="openModal()">&#10084;&#65039; Become a monthly sponsor</button>
+<div class="chips" id="chips"></div>
+</div>
+</main>
+<footer>PawFund hackathon demo &middot; Stripe payments SIMULATED (test mode) &middot; ML: gradient boosting trained on PetFinder.my Adoption Prediction data &middot; reproducible Kaggle Notebook attached to the writeup. No pets were harmed; no real money moves.</footer>
+<div class="modal" id="modal"><div class="mbox">
+<h3>&#128179; Sponsor <span id="mname">Mochi</span></h3>
+<div class="testmode"><b>TEST MODE</b> &mdash; simulated payment. No real charge occurs (Stripe test hooks documented in the writeup).</div>
+<label>Amount (RM/month)</label><input id="amt" type="number" value="15">
+<button class="spons" onclick="fakePay()">&#128156; Confirm sponsorship</button>
+<p class="mut" id="paymsg"></p>
+</div></div>
+<script src="app.js"></script>
+</body></html>
